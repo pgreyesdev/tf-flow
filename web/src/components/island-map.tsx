@@ -26,7 +26,7 @@ export const LEVEL_COLORS: Record<Level, string> = {
 };
 
 /** Relieve de Tenerife en teselas Terrarium, servidas desde la propia web (public/terrain). */
-const TERRAIN: RasterDEMSourceSpecification = {
+export const TERRAIN: RasterDEMSourceSpecification = {
   type: "raster-dem",
   tiles: ["/terrain/{z}/{x}/{y}.png"],
   encoding: "terrarium",
@@ -150,7 +150,7 @@ function paragraph(text: string, className?: string): HTMLParagraphElement {
   return p;
 }
 
-function incidentPopup(incident: Incident): HTMLElement {
+export function incidentPopup(incident: Incident): HTMLElement {
   const box = document.createElement("div");
   box.className = "space-y-1 text-night";
   box.append(paragraph(incidentTitle(incident), "font-bold"), paragraph(incidentPlace(incident)));

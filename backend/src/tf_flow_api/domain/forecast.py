@@ -71,3 +71,23 @@ class StationNow(BaseModel):
 class NetworkNow(BaseModel):
     time: dt.datetime = Field(description=f"Hora local ({TIMEZONE}) de la previsión")
     stations: list[StationNow]
+
+
+class HourLevel(BaseModel):
+    """Una hora de una estación, sin los factores: lo justo para pintar el mapa."""
+
+    hour: int = Field(ge=0, le=23)
+    vehicles: float = Field(ge=0)
+    level: Level
+    probability_high: float = Field(ge=0, le=1)
+
+
+class StationDay(BaseModel):
+    station: Station
+    hours: list[HourLevel] = Field(description="Las 24 horas del día, de 0 a 23")
+
+
+class NetworkDay(BaseModel):
+    date: dt.date
+    timezone: str = TIMEZONE
+    stations: list[StationDay]

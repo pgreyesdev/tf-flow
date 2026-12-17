@@ -5,6 +5,7 @@ import {
   getIncidents,
   getPlaces,
   getRoutes,
+  getNetworkDay,
   getNetworkNow,
   getStations,
   streamAssistant,
@@ -37,6 +38,19 @@ afterEach(() => {
 });
 
 describe("API client", () => {
+  it("asks for the whole network on a given day", async () => {
+    const station = { ...STATIONS[0]!, latitude: 28.05, longitude: -16.71 };
+    const hours = [{ hour: 8, vehicles: 3000, level: "high", probability_high: 0.9 }];
+    const fetchMock = mockFetch(() => json({ date: "2026-10-27", stations: [{ station, hours }] }));
+    const day = await getNetworkDay("2026-10-27");
+    expect(day.stations[0]?.hours[0]?.level).toBe("high");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      "http://api.test/api/v1/network/day?date=2026-10-27",
+    );
+    await getNetworkDay();
+    expect(String(fetchMock.mock.calls[1]?.[0])).toBe("http://api.test/api/v1/network/day");
+  });
+
   it("validates and returns the stations", async () => {
     const fetchMock = mockFetch(() => json(STATIONS));
     await expect(getStations()).resolves.toEqual(STATIONS);

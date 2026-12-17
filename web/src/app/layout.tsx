@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { Manrope, Space_Grotesk } from "next/font/google";
 import { connection } from "next/server";
 
 import { SiteFooter } from "@/components/site-footer";
@@ -14,7 +14,7 @@ const sans = Manrope({
   display: "swap",
 });
 
-const display = Plus_Jakarta_Sans({
+const display = Space_Grotesk({
   variable: "--font-display",
   subsets: ["latin", "latin-ext"],
   display: "swap",
@@ -42,7 +42,7 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: [{ color: "#061a33" }],
+  themeColor: [{ color: "#02060f" }],
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

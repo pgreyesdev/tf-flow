@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 /*
- * Sistema de diseño de TF-FLOW: «el tiempo del tráfico».
- * Como en una app del tiempo, el cielo de fondo cuenta cómo está la carretera: azul océano si va
- * fluida, atardecer ámbar si va densa y rojo si hay atasco. Encima, tarjetas de cristal con texto
- * blanco. Verde, ámbar y rojo marcan el estado del tráfico, siempre con texto e icono.
+ * Sistema de diseño de TF-FLOW: «la isla viva».
+ * Tenerife de noche: un fondo casi negro con una retícula de puntos, como un mapa, y carreteras
+ * que se encienden con el tráfico previsto. El cielo de fondo se tiñe según cómo va la carretera:
+ * azul si va fluida, ámbar si va densa y rojo si hay atasco. Encima, tarjetas de cristal oscuro con
+ * texto blanco. Verde, ámbar y rojo marcan el estado del tráfico, siempre con texto e icono.
  * Contraste comprobado: texto principal ≥ 7:1 y secundario ≥ 4,5:1 sobre el tramo más claro del
  * cielo con el cristal encima.
  */
@@ -13,18 +14,18 @@
     color-scheme: dark;
     --ink: #ffffff;
     --ink-soft: rgb(255 255 255 / 0.86);
-    --glass: rgb(255 255 255 / 0.1);
-    --glass-strong: rgb(255 255 255 / 0.16);
-    --glass-line: rgb(255 255 255 / 0.18);
-    --night: #050b18;
+    --glass: rgb(160 205 255 / 0.07);
+    --glass-strong: rgb(160 205 255 / 0.14);
+    --glass-line: rgb(160 205 255 / 0.17);
+    --night: #02060f;
     --low: #4ade80;
     --low-ink: #052e16;
     --medium: #fbbf24;
     --medium-ink: #3b2203;
     --high: #fb7185;
     --high-ink: #4c0519;
-    --accent: #7dd3fc;
-    --accent-ink: #082f49;
+    --accent: #67e8f9;
+    --accent-ink: #083344;
     /* Incidencias de la DGT: naranja, distinto de los tres niveles de tráfico. */
     --incident: #fb923c;
 }
@@ -95,12 +96,9 @@
         inset: 0;
         z-index: -1;
         overflow: hidden;
-        background: linear-gradient(
-            180deg,
-            var(--sky-top) 0%,
-            var(--sky-mid) 55%,
-            var(--sky-bottom) 100%
-        );
+        background:
+            radial-gradient(rgb(160 205 255 / 0.07) 1px, transparent 1.5px) 0 0 / 26px 26px,
+            linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 60%, var(--sky-bottom) 100%);
         transition: background 600ms ease;
     }
 
@@ -111,8 +109,8 @@
         width: 70vmax;
         height: 70vmax;
         border-radius: 9999px;
-        filter: blur(80px);
-        opacity: 0.45;
+        filter: blur(90px);
+        opacity: 0.3;
     }
 
     .sky::before {
@@ -137,25 +135,25 @@
     }
 
     .sky-low {
-        --sky-top: #061a33;
-        --sky-mid: #0a3556;
-        --sky-bottom: #0e4f63;
-        --sky-glow: #38bdf8;
-        --sky-glow-2: #2dd4bf;
+        --sky-top: #02060f;
+        --sky-mid: #051427;
+        --sky-bottom: #08263a;
+        --sky-glow: #0ea5e9;
+        --sky-glow-2: #14b8a6;
     }
 
     .sky-medium {
-        --sky-top: #160d2b;
-        --sky-mid: #3f2236;
-        --sky-bottom: #6a3920;
+        --sky-top: #05040d;
+        --sky-mid: #1a1024;
+        --sky-bottom: #3a2414;
         --sky-glow: #f59e0b;
-        --sky-glow-2: #c084fc;
+        --sky-glow-2: #a855f7;
     }
 
     .sky-high {
-        --sky-top: #1a0820;
-        --sky-mid: #45122c;
-        --sky-bottom: #6e1b28;
+        --sky-top: #06030b;
+        --sky-mid: #240a1c;
+        --sky-bottom: #42101c;
         --sky-glow: #f43f5e;
         --sky-glow-2: #fb923c;
     }
@@ -164,7 +162,81 @@
         background: var(--glass);
         border: 1px solid var(--glass-line);
         border-radius: 1.5rem;
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.06),
+            0 24px 60px -32px rgb(0 0 0 / 0.9);
         @apply backdrop-blur-[24px] backdrop-saturate-[140%];
+    }
+
+    /* Sombra sobre la isla para que el título y el panel de la hora se lean. */
+    .hero-scrim {
+        background: linear-gradient(
+            180deg,
+            rgb(2 6 15 / 0.92) 0%,
+            rgb(2 6 15 / 0.55) 24%,
+            transparent 42%,
+            transparent 62%,
+            rgb(2 6 15 / 0.9) 100%
+        );
+    }
+
+    @media (min-width: 64rem) {
+        .hero-scrim {
+            background:
+                linear-gradient(90deg, rgb(2 6 15 / 0.88) 0%, transparent 42%),
+                linear-gradient(180deg, rgb(2 6 15 / 0.6) 0%, transparent 25%),
+                linear-gradient(0deg, rgb(2 6 15 / 0.95) 0%, transparent 35%);
+        }
+    }
+
+    /* Los créditos del mapa, por encima del panel de la hora para que no queden tapados. */
+    .live-island .maplibregl-ctrl-bottom-right {
+        bottom: 12.5rem;
+    }
+    @media (min-width: 64rem) {
+        .live-island .maplibregl-ctrl-bottom-right {
+            bottom: 11rem;
+        }
+    }
+
+    .text-glow {
+        filter: drop-shadow(0 0 28px rgb(103 232 249 / 0.35));
+    }
+
+    /*
+     * Deslizador de la hora: va encima de la franja de colores del día, así que el carril es
+     * transparente y el tirador es una barra blanca que brilla.
+     */
+    .hour-range {
+        appearance: none;
+        background: transparent;
+    }
+    .hour-range::-webkit-slider-runnable-track {
+        height: 100%;
+        background: transparent;
+    }
+    .hour-range::-webkit-slider-thumb {
+        appearance: none;
+        width: 8px;
+        height: 2.6rem;
+        margin-top: -0.45rem;
+        border-radius: 9999px;
+        background: #ffffff;
+        box-shadow: 0 0 18px 2px rgb(103 232 249 / 0.8);
+    }
+    .hour-range::-moz-range-track {
+        background: transparent;
+    }
+    .hour-range::-moz-range-thumb {
+        width: 8px;
+        height: 2.6rem;
+        border: 0;
+        border-radius: 9999px;
+        background: #ffffff;
+        box-shadow: 0 0 18px 2px rgb(103 232 249 / 0.8);
+    }
+    .hour-range:focus-visible {
+        outline-offset: 6px;
     }
 
     .scroll-x {
