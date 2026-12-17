@@ -5,8 +5,8 @@ import { Suspense } from "react";
 import { AppPromo } from "@/components/app-promo";
 import { Features } from "@/components/landing/features";
 import { FinalCta } from "@/components/landing/final-cta";
-import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
+import { IslandHero } from "@/components/landing/island-hero";
 import { Limits } from "@/components/landing/limits";
 import { UseCases } from "@/components/landing/use-cases";
 import { NetworkMap, NetworkMapSkeleton } from "@/components/network-map";
@@ -21,30 +21,24 @@ import { buttonStyles } from "@/lib/ui";
 export default async function HomePage() {
   const today = todayInTenerife();
   const currentHour = currentHourInTenerife();
-  const { stations, outlook, model } = await getHomeData(today);
+  const { outlook, model } = await getHomeData(today);
   const { TFFLOW_PLAY_STORE_URL } = serverEnv();
   const level = outlook && headlineHour(outlook.forecast, true, currentHour).level;
 
   return (
     <PageTransition>
-      <div className="mx-auto max-w-6xl space-y-28 px-4 pt-8 sm:px-6 sm:pt-14">
-        <Sky level={level} />
+      <Sky level={level} />
+      <IslandHero today={today} currentHour={currentHour} />
 
-        <Hero
-          stationCount={stations.length}
-          outlook={outlook}
-          today={today}
-          currentHour={currentHour}
-        />
+      <div className="mx-auto max-w-6xl space-y-28 px-4 pt-20 sm:px-6 sm:pt-28">
+        {/* El detalle de la red llega después sin retrasar el resto de la portada. */}
+        <Suspense fallback={<NetworkMapSkeleton />}>
+          <NetworkMap />
+        </Suspense>
 
         <UseCases />
 
         <Features />
-
-        {/* El mapa llega después sin retrasar el resto de la portada. */}
-        <Suspense fallback={<NetworkMapSkeleton />}>
-          <NetworkMap />
-        </Suspense>
 
         <HowItWorks metrics={model?.metrics} />
 

@@ -2,7 +2,6 @@ import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 import { IncidentList, INCIDENTS_SOURCE, loadIncidents } from "@/components/incidents";
-import { IslandMap } from "@/components/island-map";
 import { LEVEL_CHIP, LevelBadge, LevelIcon } from "@/components/level-badge";
 import { getNetworkNow } from "@/lib/api/client";
 import { LEVELS } from "@/lib/api/schemas";
@@ -18,7 +17,7 @@ function forecastHref(key: string) {
   return { pathname: "/prediccion", query: { estacion: key } } as const;
 }
 
-/** El mapa de la portada: la isla en relieve y cada estación con su nivel de esta hora. */
+/** Debajo de la isla: cómo va cada estación a esta hora, la lista completa y las incidencias. */
 export async function NetworkMap() {
   const [network, incidents] = await Promise.all([
     getNetworkNow().catch(() => undefined),
@@ -53,7 +52,7 @@ export async function NetworkMap() {
   return (
     <section aria-labelledby="map-title">
       <div className="reveal">
-        <p className="text-sm font-bold tracking-wider text-accent uppercase">Empieza por aquí</p>
+        <p className="text-sm font-bold tracking-widest text-accent uppercase">Tramo a tramo</p>
         <h2 id="map-title" className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">
           La isla, ahora
         </h2>
@@ -62,38 +61,29 @@ export async function NetworkMap() {
         </p>
       </div>
 
-      <div className="glass reveal mt-8 overflow-hidden p-0">
-        <div className="h-[22rem] sm:h-[34rem]">
-          <IslandMap
-            points={points}
-            incidents={incidents?.incidents}
-            label={`Mapa en relieve de Tenerife con ${points.length} estaciones de aforo`}
-          />
-        </div>
-        <ul aria-label="Leyenda" className="flex flex-wrap gap-2 border-t border-glass-line p-4">
-          {LEVELS.map((level) => (
-            <li
-              key={level}
-              className={cx(
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-bold",
-                LEVEL_CHIP[level],
-              )}
-            >
-              <LevelIcon level={level} />
-              {LEVEL_INFO[level].label}: {counts[level]}
-            </li>
-          ))}
-          {incidents && (
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-incident px-2.5 py-0.5 text-sm font-bold text-night">
-              <TriangleAlert aria-hidden="true" className="size-4" />
-              Incidencias: {incidents.incidents.length}
-            </li>
-          )}
-        </ul>
-      </div>
+      <ul aria-label="Leyenda" className="reveal mt-6 flex flex-wrap gap-2">
+        {LEVELS.map((level) => (
+          <li
+            key={level}
+            className={cx(
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-bold",
+              LEVEL_CHIP[level],
+            )}
+          >
+            <LevelIcon level={level} />
+            {LEVEL_INFO[level].label}: {counts[level]}
+          </li>
+        ))}
+        {incidents && (
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-incident px-2.5 py-0.5 text-sm font-bold text-night">
+            <TriangleAlert aria-hidden="true" className="size-4" />
+            Incidencias: {incidents.incidents.length}
+          </li>
+        )}
+      </ul>
 
       {incidents && (
-        <div className="glass mt-4 p-6">
+        <div id="incidencias" className="glass reveal mt-6 p-6">
           <h3 className="text-lg font-bold">Incidencias ahora</h3>
           <p className="mt-1 text-sm text-ink-soft">
             Accidentes, obras y cortes que comunica la {INCIDENTS_SOURCE}. Se actualiza cada pocos
@@ -154,10 +144,5 @@ export async function NetworkMap() {
 }
 
 export function NetworkMapSkeleton() {
-  return (
-    <div
-      aria-hidden="true"
-      className="glass h-[22rem] animate-pulse motion-reduce:animate-none sm:h-[34rem]"
-    />
-  );
+  return <div aria-hidden="true" className="glass h-64 animate-pulse motion-reduce:animate-none" />;
 }

@@ -14,6 +14,8 @@ import {
   incidentsNowSchema,
   type ModelInfo,
   modelInfoSchema,
+  type NetworkDay,
+  networkDaySchema,
   type NetworkNow,
   networkNowSchema,
   type Place,
@@ -104,6 +106,12 @@ export function getModelInfo(): Promise<ModelInfo> {
 /** La hora actual en toda la red, para el mapa. Lee las previsiones ya calculadas. */
 export function getNetworkNow(): Promise<NetworkNow> {
   return request("/api/v1/network/now", networkNowSchema, cached, FORECAST_TIMEOUT_MS);
+}
+
+/** Las 24 horas de un día en toda la red, para recorrer la isla por horas en la portada. */
+export function getNetworkDay(date?: string): Promise<NetworkDay> {
+  const query = date ? `?${new URLSearchParams({ date }).toString()}` : "";
+  return request(`/api/v1/network/day${query}`, networkDaySchema, cached, FORECAST_TIMEOUT_MS);
 }
 
 /** Incidencias de tráfico de ahora mismo en Tenerife, según la DGT. */

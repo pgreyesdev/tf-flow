@@ -17,11 +17,14 @@ from tf_flow_api.domain.forecast import (
     TIMEZONE,
     DayForecast,
     Factor,
+    HourLevel,
     HourlyForecast,
     Level,
     ModelInfo,
+    NetworkDay,
     NetworkNow,
     Station,
+    StationDay,
     StationNow,
 )
 from tf_flow_ml.serving.predictor import HourlyForecast as PredictedHour
@@ -101,6 +104,8 @@ CACHE_SIZE = 4096
 OUTLOOK_DAYS = 7
 HOURS_PER_DAY = 24
 PAST_DAYS = 7
+#: Días de toda la red que se guardan: hoy y unos pocos más que alguien haya consultado.
+NETWORK_DAYS_CACHED = 8
 
 
 class ForecastService:
@@ -120,6 +125,7 @@ class ForecastService:
         # repite el trabajo, porque cada día queda en memoria.
         self._cache: OrderedDict[tuple[int, int, dt.date], DayForecast] = OrderedDict()
         self._lock = Lock()
+        self._network_days: OrderedDict[dt.date, NetworkDay] = OrderedDict()
         catalogue = predictor.bundle.stations
         self._stations: dict[tuple[int, int], Station] = {
             (station.station_id, station.direction): station
@@ -152,6 +158,49 @@ class ForecastService:
             if station.latitude is not None and station.longitude is not None
         ]
         return NetworkNow(time=moment, stations=stations)
+
+    def network_day(self, date: dt.date | None = None) -> NetworkDay:
+        """Las 24 horas de un día en las estaciones situadas en el mapa, para recorrerlo por horas.
+
+        Igual que ``network_now``, pide al modelo solo esas horas y no la semana entera.
+        """
+        today = self.today()
+        date = date or today
+        last = today + dt.timedelta(days=self.max_days)
+        if not today - dt.timedelta(days=PAST_DAYS) <= date <= last:
+            raise DateOutOfRangeError(
+                f"Solo hay previsiones desde hace una semana hasta el {last.isoformat()}"
+            )
+        with self._lock:
+            cached = self._network_days.get(date)
+        if cached is not None:
+            return cached
+        hours = [pd.Timestamp(date) + pd.Timedelta(hours=h) for h in range(HOURS_PER_DAY)]
+        stations = []
+        for station in self._stations.values():
+            if station.latitude is None or station.longitude is None:
+                continue
+            predicted = self.predictor.predict(station.station_id, station.direction, hours)
+            stations.append(
+                StationDay(
+                    station=station,
+                    hours=[
+                        HourLevel(
+                            hour=h,
+                            vehicles=f.vehicles,
+                            level=Level(f.level),
+                            probability_high=f.probability_high,
+                        )
+                        for h, f in enumerate(predicted)
+                    ],
+                )
+            )
+        network = NetworkDay(date=date, stations=stations)
+        with self._lock:
+            self._network_days[date] = network
+            while len(self._network_days) > NETWORK_DAYS_CACHED:
+                self._network_days.popitem(last=False)
+        return network
 
     def hour_forecast(self, station: Station, moment: dt.datetime) -> HourlyForecast:
         """La previsión de una sola hora: con las precalculadas es leerla."""

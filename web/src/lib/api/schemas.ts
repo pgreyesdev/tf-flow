@@ -55,6 +55,19 @@ export const networkNowSchema = z.object({
 });
 export type NetworkNow = z.infer<typeof networkNowSchema>;
 
+export const hourLevelSchema = z.object({
+  hour: z.number().int().min(0).max(23),
+  vehicles: z.number().nonnegative(),
+  level: levelSchema,
+  probability_high: z.number().min(0).max(1),
+});
+
+export const networkDaySchema = z.object({
+  date: isoDate,
+  stations: z.array(z.object({ station: stationSchema, hours: z.array(hourLevelSchema) })),
+});
+export type NetworkDay = z.infer<typeof networkDaySchema>;
+
 export const INCIDENT_KINDS = [
   "accident",
   "congestion",

@@ -190,3 +190,35 @@ def test_network_now_endpoint(client: TestClient) -> None:
     body = response.json()
     assert len(body["stations"]) == 1
     assert body["stations"][0]["station"]["latitude"] == 28.448319
+
+
+def test_network_day_gives_every_hour_of_the_mapped_stations(forecast: ForecastService) -> None:
+    network = forecast.network_day(TODAY)
+    assert network.date == TODAY
+    assert [s.station.station_id for s in network.stations] == [1]
+    hours = network.stations[0].hours
+    assert [h.hour for h in hours] == list(range(24))
+    expected = forecast.day_forecast(1, 1, TODAY).hours
+    assert [(h.level, h.probability_high) for h in hours] == [
+        (e.level, e.probability_high) for e in expected
+    ]
+    assert forecast.network_day(TODAY) is network
+
+
+def test_network_day_endpoint(client: TestClient) -> None:
+    response = client.get("/api/v1/network/day")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["date"] == TODAY.isoformat()
+    assert len(body["stations"][0]["hours"]) == 24
+    assert set(body["stations"][0]["hours"][0]) == {
+        "hour",
+        "vehicles",
+        "level",
+        "probability_high",
+    }
+
+
+def test_network_day_rejects_dates_out_of_range(client: TestClient) -> None:
+    response = client.get("/api/v1/network/day", params={"date": "2030-01-01"})
+    assert response.status_code == 422

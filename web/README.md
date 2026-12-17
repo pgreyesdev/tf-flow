@@ -32,6 +32,7 @@ pnpm check        # ESLint, Prettier, tipos y tests
 | `src/lib/`        | Formato en español, estaciones, CSP y límite de peticiones |
 | `src/proxy.ts`    | Genera el nonce de la CSP en cada petición                 |
 | `public/terrain/` | Relieve de Tenerife para el mapa (Terrain Tiles, AWS)      |
+| `public/roads/`   | Carreteras de la portada (OpenStreetMap vía Overture Maps) |
 
 ## Producción
 
