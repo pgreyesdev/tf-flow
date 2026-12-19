@@ -45,7 +45,7 @@
   },
   "packageManager": "pnpm@10.28.0",
   "description": "Web de TF-FLOW: previsión del tráfico en las carreteras de Tenerife",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
     "node": ">=22"
   }

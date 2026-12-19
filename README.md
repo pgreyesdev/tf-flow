@@ -1,7 +1,7 @@
 # TF-FLOW
 
 [![CI](https://github.com/pgreyesdev/tf-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/pgreyesdev/tf-flow/actions/workflows/ci.yml)
-[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Licencia: PolyForm Noncommercial](https://img.shields.io/badge/licencia-PolyForm%20Noncommercial-orange.svg)](LICENSE)
 
 **Predicción de congestión en las carreteras de Tenerife** a partir de los datos abiertos de las
 estaciones de aforo del Cabildo. Trabajo de Fin de Grado en Ingeniería Informática, Universidad de
@@ -44,4 +44,9 @@ Fuente: portal de datos abiertos del Cabildo de Tenerife.
 
 ## Licencia
 
-[MIT](LICENSE) © Pablo García de los Reyes
+© 2026 Pablo García de los Reyes. Uso **no comercial**.
+
+- **Código**: [PolyForm Noncommercial 1.0.0](LICENSE). Puedes ver, usar y modificar el código
+  para fines no comerciales (estudio, investigación, uso personal, entidades educativas o sin
+  ánimo de lucro). Cualquier uso comercial necesita permiso expreso del autor.
+- **Documentación, imágenes y demás contenidos**: [CC BY-NC 4.0](LICENSE-DOCS.md).
